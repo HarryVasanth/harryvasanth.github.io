@@ -12,15 +12,27 @@ AARAM, the Madeira athletics association, publishes the official classifications
 
 So I built [CDInfante Estatísticas](https://estatisticas.cdinfante.org) with our club, Clube Desportivo Infante Dom Henrique. It takes the public AARAM PDFs from the Madeira a Correr road circuit and the Trail Madeira circuit and turns them into a searchable archive. It covers every club in the regional circuit, not only ours.
 
-Today it holds 272 races and 45,226 results from four seasons, 2023/24 to 2026/27. That is 4,824 athletes and 159 clubs. The data is rebuilt every night.
+Today it holds 278 races and 46,904 results from four seasons, 2023/24 to 2026/27. That is 4,872 athletes and 160 clubs. The data is rebuilt every night. The newest part is a season recap that turns the numbers into something you can share.
 
 ## What the Site Does
 
-The overview shows the season at a glance: races, results, athletes, clubs, the fastest man and woman, and how participation moved across the season. The results page filters by season, race, club, gender, category, and race type. You can type a name. The filters live in the URL, so a filtered view is a link you can send.
+The overview shows the season at a glance: races, results, athletes, clubs, the fastest man and woman, and how participation moved across the season. The results page filters by season, race, club, gender, category, and race type. You can type a name. The filters live in the URL, so a filtered view is a link you can send. They also survive a trip through the browser history: open an athlete, press back, and the list is still filtered.
 
 Each athlete has a profile: every race, the pace progression, club history, transfers, best performances, and a trophy cabinet. Each club has a profile with its roster, its best athletes, its team podiums, and its race calendar. Each race has the full classification, the previous editions, the official PDF, and a finish line.
 
 The finish line is my favourite part. It plots every timed finisher on one horizontal axis. A table tells you who won. The line tells you how the race felt: where the field broke, how deep the pack was, how lonely the front was. Filters keep the other runners visible as grey dots, so you can compare without losing the shape of the race.
+
+## The Season Recap
+
+The archive answers the race question. The recap answers the season question. It takes one completed season, merges road and trail for the same athlete, and turns the result into a deck of cards.
+
+The hub is at `/recap`. You can pick a season, search for an athlete or a club, and see the season's archetypes and the rarest achievements. The default is the last completed season, not the one in progress. A season is not a story until it is over.
+
+The athlete deck is horizontal. You swipe through a cover, a number card, a profile, a radar, a lookalike group, a podium, a calendar, a signature, an achievements card, and a closing card. Not every card appears. An athlete with two finishes does not get a radar card, and a quiet season does not get a podium. The deck is built from what the data can support.
+
+The cards are rendered on the device at 1080 by 1350. The share button opens the native share sheet with a PNG. The clipboard and download buttons are there for browsers that do not support file sharing. Nothing is uploaded. The image does not leave the phone unless you choose to send it.
+
+The fun part is the language. The recap gives you an archetype, a set of achievements, and, if the data finds one, a group of lookalikes. A lookalike group is a partition: if you are in a group, everyone in it names the same group back. The group can hold two, three, or four athletes. It is a game, not a ranking.
 
 ## A PDF Is a Document, Not an API
 
@@ -45,6 +57,8 @@ The pipeline also validates the PDF date against the archive date. If the two di
 ## Identity Is Harder Than Parsing
 
 A modern PDF lists the same athlete twice: once in the gender ranking and once in the category ranking. The pipeline merges the two rows. It matches on name, dorsal, and gender, with birth year as a fallback. It keeps the better category rank.
+
+A different rank problem showed up this season. Some PDFs publish a general order and reuse another classification in the category column. The pipeline now ranks each row by finishing order inside gender and category, unless the PDF has an authoritative results-by-category table. Rows without an overall rank keep their published category place. A rank is a claim about the race. It should come from the race, not from a copied column.
 
 Inside one classification, the dorsal is a useful tie-breaker. Across seasons, it is not an identity. Dorsals are reused, and a dorsal can change between races. The identity key is the normalised name, birth year, and gender. The display name is the most common spelling in the data.
 
@@ -76,15 +90,21 @@ The site has a few things that are not official data, and it says so.
 
 The trophy cabinet counts every 1st, 2nd, and 3rd place across overall, gender, and category. Club cabinets add a participation trophy for every race where the club had the largest field, with ties counted, and a team podium when the club finished in the top three by finishers. Overall podiums are filled gold, silver, or bronze. Category and gender podiums are outlined. The difference matters: a category win is real, but it is not the same as an overall win.
 
+The recap has its own set of numbers that are not official. The overall score is a flattering number between 55 and 99, built from a percentile. It is not a ranking. The radar compares pace, volume, consistency, podiums, and variety. Pace is judged inside road or trail, so a trail runner is not punished for running slower than a road runner. The achievements are labels, not medals. They can overlap, and the rarest one becomes the cover sticker.
+
+The calorie figure on the number card is a flat estimate based on a 70 kg runner and the distance. It does not know your weight or the elevation. It is a bit of fun, not a diet plan.
+
 The accumulated load chart is a model. It combines distance, pace intensity, distance impact, race duration, trail weight, weekly frequency, and cross-modality. The formula is in a disclosure under the chart. It is useful for comparing an athlete with their own history. It is not an official training load, and the site does not pretend it is.
 
-The newest change adds total race time and total distance to the athlete season metrics, and running totals on the load chart. Small numbers, but they answer the question people ask after a good season: how much did I actually do?
+The load chart also totals race time and distance. Small numbers, but they answer the question people ask after a good season: how much did I actually do?
 
 ## What Is Still Open
 
-The archive is not complete. Three source PDFs are scanned images or empty, and they yield no results. Three relay events are skipped because the rows are teams, not people. 39 races have no reliable distance, mostly youth races, so they have no pace or progression. Some clubs exist only as an acronym in an old classification.
+The archive is not complete. Three source PDFs are scanned images or empty, and they yield no results. Three relay events are skipped because the rows are teams, not people. 42 races have no reliable distance, mostly youth races, so they have no pace or progression. Some clubs exist only as an acronym in an old classification.
 
 Name variants can still split an athlete. Transfers only link when the name matches exactly. The distance for some youth races is unknown, and the site leaves it unknown. A blank pace is better than a fabricated one.
+
+The recap only covers completed seasons. The lookalike groups use a greedy partition, so a late athlete can land in a looser group than their nearest match. A clustering pass would fix that, but it is more code than the problem deserves today.
 
 These are not bugs to hide. They are the shape of the source. A public archive built from PDFs will always have edges. The job is to make the edges visible, not to smooth them over with guesses.
 
@@ -94,12 +114,13 @@ These are not bugs to hide. They are the shape of the source. A public archive b
 - Fail closed on new data. Keep the last good file when a source breaks.
 - Never join athletes by dorsal. Use the name, birth year, and gender, and accept that some profiles will split.
 - Keep missing values missing. A blank pace is better than a made-up one.
+- A recap is not a ranking. The score and the badges exist to celebrate the season, not to sort people.
 - A static app can feel instant. The 12 MB is a real cost, but it buys offline use and simple operations.
 - The data is the product. The interface is the shop window. Most of the work is in the pipeline, the tests, and the validation.
 
 ## Summary
 
-CDInfante Estatísticas started as a way to answer one question after a race. It now holds four seasons of Madeira athletics: 272 races, 45,226 results, 4,824 athletes, and 159 clubs. It covers road and trail, every club in the circuit, and both languages.
+CDInfante Estatísticas started as a way to answer one question after a race. It now holds four seasons of Madeira athletics: 278 races, 46,904 results, 4,872 athletes, and 160 clubs. It covers road and trail, every club in the circuit, and both languages. The season recap turns the archive into something you can share.
 
 It is built with our club, but it is for the whole athletics community on the island. The data comes from AARAM. The parsing mistakes are mine, and the site shows where the data stops.
 
